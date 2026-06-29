@@ -326,7 +326,7 @@ function Upload-BwSshKey {
              $tempKeyPath = [System.IO.Path]::GetTempFileName()
              Copy-Item -Path $privateKeyPath -Destination $tempKeyPath -Force
              Set-PrivateKeyPermissions -FilePath $tempKeyPath
-             ssh-keygen -p -m PKCS8 -f $tempKeyPath -N '""' 2>&1 | Out-Null
+             ssh-keygen -p -o -f $tempKeyPath -N '""' 2>&1 | Out-Null
              if ($LASTEXITCODE -ne 0) {
                  Remove-Item -Path $tempKeyPath -Force
                  Write-Error "Failed to process private key. Ensure you have the correct passphrase if it is encrypted."
@@ -344,7 +344,7 @@ function Upload-BwSshKey {
         $tempKeyPath = [System.IO.Path]::GetTempFileName()
         Copy-Item -Path $fullPath -Destination $tempKeyPath -Force
         Set-PrivateKeyPermissions -FilePath $tempKeyPath
-        ssh-keygen -p -m PKCS8 -f $tempKeyPath -N '""' 2>&1 | Out-Null
+        ssh-keygen -p -o -f $tempKeyPath -N '""' 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) {
             Remove-Item -Path $tempKeyPath -Force
             Write-Error "Failed to process private key. Ensure you have the correct passphrase if it is encrypted."
