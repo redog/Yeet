@@ -1,7 +1,18 @@
 #!/bin/bash
 
-bw_is_logged_in() {
-  bw status | grep -q '"status":"unlocked"'
+bw_check_status() {
+  local status_output
+  status_output=$(bw status 2>&1)
+
+  if echo "$status_output" | grep -q '"status":"unlocked"'; then
+    return 0
+  elif echo "$status_output" | grep -q '"status":"locked"'; then
+    echo "Error: Bitwarden vault is locked. Please unlock it using 'bw unlock'." >&2
+    return 1
+  else
+    echo "Error: Bitwarden is not logged in. Please log in using 'bw login'." >&2
+    return 1
+  fi
 }
 
 # 'bw list items' reads from a local cache that only updates on 'bw sync', so
@@ -13,8 +24,7 @@ bw_sync() {
 }
 
 list_keys() {
-    if ! bw_is_logged_in; then
-        echo "Error: Bitwarden is not logged in."
+    if ! bw_check_status; then
         return 1
     fi
     bw_sync
@@ -103,8 +113,7 @@ get_expiration_input() {
 }
 
 get_key() {
-    if ! bw_is_logged_in; then
-        echo "Error: Bitwarden is not logged in."
+    if ! bw_check_status; then
         exit 1
     fi
     local key_name="$1"
@@ -154,8 +163,7 @@ get_key() {
 }
 
 create_key() {
-  if ! bw_is_logged_in; then
-    echo "Error: Bitwarden is not logged in."
+  if ! bw_check_status; then
     exit 1
   fi
 
@@ -218,8 +226,7 @@ create_key() {
 }
 
 copy_key() {
-  if ! bw_is_logged_in; then
-    echo "Error: Bitwarden is not logged in."
+  if ! bw_check_status; then
     exit 1
   fi
 
@@ -314,12 +321,17 @@ if ! command -v bw &> /dev/null; then
   exit 1
 fi
 
-if [ -z "$1" ]; then
+show_help() {
     echo "Usage:"
     echo "  $0 list      - List available SSH keys"
     echo "  $0 get <keyname> - Get a key and add pub key to authorized_keys"
     echo "  $0 create    - Creates and upload a key"
     echo "  $0 upload <source> <new> - Copy a local key to a new name and upload"
+    echo "  $0 -h, --help - Show this help message"
+}
+
+if [ -z "$1" ] || [ "$1" == "-h" ] || [ "$1" == "--help" ]; then
+    show_help
     exit 0
 fi
 
