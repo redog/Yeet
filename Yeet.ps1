@@ -50,16 +50,23 @@ Uploads the local private key "C:\Users\Me\.ssh\id_rsa" (and its public key if f
   This approximates the intent of 'chmod 600' but is platform-specific.
 #>
 param(
-    [Parameter(Mandatory = $true, Position = 0)]
-    [ValidateSet('list', 'get', 'create', 'upload')]
-    [string]$Command,
+    [Parameter(Mandatory = $false, Position = 0)]
+    [ValidateSet('list', 'get', 'create', 'upload', 'help')]
+    [string]$Command = 'help',
 
     [Parameter(Position = 1)]
     [string]$KeyNameOrPath,
 
     [Parameter(Position = 2)]
-    [string]$TargetName
+    [string]$TargetName,
+
+    [switch]$h,
+    [switch]$Help
 )
+
+if ($h -or $Help) {
+    $Command = 'help'
+}
 
 # --- Helper Functions ---
 
@@ -565,12 +572,25 @@ function New-BwSshKey {
 
 # --- Main Script Logic ---
 
+# Show help
+function Show-Help {
+    Write-Host "Usage:"
+    Write-Host "  .\Yeet.ps1 list                        - List available SSH keys"
+    Write-Host "  .\Yeet.ps1 get <keyname>               - Get a key and add pub key to authorized_keys"
+    Write-Host "  .\Yeet.ps1 create                      - Creates and upload a key"
+    Write-Host "  .\Yeet.ps1 upload <source> <new>       - Copy a local key to a new name and upload"
+    Write-Host "  .\Yeet.ps1 help, -h, --help            - Show this help message"
+}
+
 # Check prerequisites first
 Test-BwCliInstalled
 # Login check is performed within each action function
 
 # Execute the command
 switch ($Command) {
+    'help' {
+        Show-Help
+    }
     'list' {
         Get-BwSshKeyList
     }
