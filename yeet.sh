@@ -258,8 +258,8 @@ copy_key() {
     cp "$key_file" "$temp_key"
     chmod 600 "$temp_key"
 
-    # Strip password and convert to PKCS8 format
-    ssh-keygen -p -m PKCS8 -f "$temp_key" -N "" > /dev/null
+    # Strip password and convert to OpenSSH format
+    ssh-keygen -p -o -f "$temp_key" -N "" > /dev/null
     if [ $? -ne 0 ]; then
       echo "Error: Failed to process private key. Ensure you have the correct passphrase if it is encrypted."
       rm -f "$temp_key"
